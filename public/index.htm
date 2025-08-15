@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live DDoS Attack Map</title>
+    <style>
+        body { margin: 0; background: black; color: white; overflow: hidden; }
+        #globeViz { width: 100vw; height: 100vh; }
+    </style>
+</head>
+<body>
+    <div id="globeViz"></div>
+
+    <!-- Load libraries -->
+    <script src="https://unpkg.com/three"></script>
+    <script src="https://unpkg.com/globe.gl"></script>
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        const socket = io();
+
+        const globe = Globe()
+            .globeImageUrl('//unpkg.com/three-globe/example/img/earth-dark.jpg')
+            .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
+            .arcsData([])
+            .arcColor(() => ['red', 'yellow'])
+            .arcDashLength(0.4)
+            .arcDashGap(4)
+            .arcDashInitialGap(() => Math.random() * 5)
+            .arcDashAnimateTime(1000)
+            .pointAltitude(0.05)
+            .pointColor(() => 'orange');
+
+        globe(document.getElementById('globeViz'));
+
+        socket.on('attackData', data => {
+            globe.arcsData(data);
+        });
+    </script>
+</body>
+</html>
